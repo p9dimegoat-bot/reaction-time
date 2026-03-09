@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reaction Arena</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at top,#0f2027,#000);
+            font-family: Poppins;
+            color: white;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        #title {
+            font-family: Orbitron;
+            font-size: 48px;
+            margin-top: 30px;
+            letter-spacing: 4px;
+        }
+
+        #scoreboard {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 20px;
+            font-size: 22px;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.08);
+            padding: 12px 25px;
+            border-radius: 12px;
+        }
+
+        #arena {
+            height: 55vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .box {
+            width: 200px;
+            height: 200px;
+            background: #600;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: 0.2s;
+        }
+
+            .box.real {
+                background: #00ff88;
+                box-shadow: 0 0 40px #00ff88;
+                transform: scale(1.05);
+            }
+
+            .box.fake {
+                background: #ff8800;
+            }
+
+        #controls {
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            background: #00aaff;
+            color: white;
+            cursor: pointer;
+            font-family: Poppins;
+        }
+
+            button:hover {
+                transform: scale(1.08);
+            }
+
+        #message {
+            font-size: 24px;
+            margin-top: 15px;
+        }
+
+        #winscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000d;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            font-size: 40px;
+            font-family: Orbitron;
+        }
+
+            #winscreen button {
+                margin-top: 30px;
+            }
+
+        .flash {
+            animation: flash 0.15s;
+        }
+
+        @keyframes flash {
+            0% {
+                background: white;
+            }
+
+            100% {
+                background: transparent;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="title">REACTION ARENA</div>
+
+    <div id="scoreboard">
+
+        <div class="panel">Round: <span id="round">1</span></div>
+
+        <div class="panel">P1 (A): <span id="p1">0</span></div>
+
+        <div class="panel">P2 (L): <span id="p2">0</span></div>
+
+    </div>
+
+    <div id="arena">
+
+        <div id="box1" class="box">WAIT</div>
+        <div id="box2" class="box">WAIT</div>
+
+    </div>
+
+    <div id="controls">
+
+        <button onclick="startRound()">START ROUND</button>
+
+        <div id="message">First to 5 wins</div>
+
+    </div>
+
+    <div id="winscreen">
+
+        <div id="winnerText"></div>
+
+        <button onclick="restartGame()">PLAY AGAIN</button>
+
+    </div>
+
+    <script>
+
+        let round=1
+        let p1Score=0
+        let p2Score=0
+
+        let ready=false
+        let lightning=false
+        let realBox=1
+
+        function startRound(){
+
+        ready=false
+
+        document.getElementById("box1").className="box"
+        document.getElementById("box2").className="box"
+
+        document.getElementById("box1").innerText="WAIT"
+        document.getElementById("box2").innerText="WAIT"
+
+        document.getElementById("message").innerText="Wait..."
+
+        let delay=Math.random()*2000+1500
+
+        setTimeout(signal,delay)
+
+        }
+
+        function signal(){
+
+        document.body.classList.add("flash")
+        setTimeout(()=>document.body.classList.remove("flash"),150)
+
+        let box1=document.getElementById("box1")
+        let box2=document.getElementById("box2")
+
+        lightning=Math.random()<0.25
+
+        if(Math.random()<0.5){
+
+        realBox=1
+        box1.classList.add("real")
+        box2.classList.add("fake")
+
+        }else{
+
+        realBox=2
+        box2.classList.add("real")
+        box1.classList.add("fake")
+
+        }
+
+        box1.innerText="GO"
+        box2.innerText="GO"
+
+        ready=true
+
+        if(lightning){
+
+        document.getElementById("message").innerText="⚡ LIGHTNING ROUND ⚡"
+
+        setTimeout(()=>{
+
+        if(ready){
+
+        document.getElementById("message").innerText="Too slow!"
+
+        ready=false
+
+        }
+
+        },300)
+
+        }else{
+
+        document.getElementById("message").innerText="GO!"
+
+        }
+
+        }
+
+        document.addEventListener("keydown",function(e){
+
+        if(!ready)return
+
+        if(e.key==="a"){
+
+        playerClick(1)
+
+        }
+
+        if(e.key==="l"){
+
+        playerClick(2)
+
+        }
+
+        })
+
+        function playerClick(player){
+
+        ready=false
+
+        if(player===1 && realBox===1){
+
+        p1Score++
+
+        }
+
+        else if(player===2 && realBox===2){
+
+        p2Score++
+
+        }
+
+        else{
+
+        document.getElementById("message").innerText="Trap!"
+
+        return
+
+        }
+
+        updateScores()
+
+        round++
+
+        document.getElementById("round").innerText=round
+
+        checkWin()
+
+        }
+
+        function updateScores(){
+
+        document.getElementById("p1").innerText=p1Score
+        document.getElementById("p2").innerText=p2Score
+
+        }
+
+        function checkWin(){
+
+        if(p1Score>=5){
+
+        showWinner("PLAYER 1 WINS")
+
+        }
+
+        if(p2Score>=5){
+
+        showWinner("PLAYER 2 WINS")
+
+        }
+
+        }
+
+        function showWinner(text){
+
+        document.getElementById("winnerText").innerText=text
+        document.getElementById("winscreen").style.display="flex"
+
+        }
+
+        function restartGame(){
+
+        round=1
+        p1Score=0
+        p2Score=0
+
+        document.getElementById("round").innerText=round
+        updateScores()
+
+        document.getElementById("winscreen").style.display="none"
+
+        }
+
+    </script>
+
+</body>
+</html>
